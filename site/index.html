@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regulated Reschedule Agent — Saudi Arabia · Musaed Alqanaie</title>
+<meta name="description" content="A medical appointment rescheduling agent for a regulated market (Saudi Arabia), engineered so a harmful or non-compliant action is structurally impossible. Demonstration artifact — not deployed, not certified.">
+<style>
+  :root{
+    --ink:#14201b; --ink2:#3c4a43; --mut:#6a7873; --line:#e3e8e5;
+    --bg:#f6f8f7; --card:#ffffff; --grn:#0f6b46; --grn-d:#0a4e33;
+    --amber:#b06a00; --amber-bg:#fdf3e3; --gray:#69757b; --gray-bg:#eef1f2;
+    --grn-bg:#e7f3ec; --red:#9a2b2b; --code-bg:#0f1a16; --code-ink:#d7e6dd;
+    --shadow:0 1px 2px rgba(20,32,27,.06),0 6px 20px rgba(20,32,27,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  a{color:var(--grn-d)}
+  h1,h2,h3{line-height:1.2;letter-spacing:-.01em}
+  h2{font-size:1.5rem;margin:0 0 .2em}
+  .eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grn)}
+  code,pre,.mono{font-family:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:20;background:rgba(246,248,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:18px;align-items:center;height:54px;font-size:.86rem}
+  nav .brand{font-weight:700}
+  nav .links{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+  nav a{color:var(--ink2);text-decoration:none}
+  nav a:hover{color:var(--grn-d)}
+  @media(max-width:640px){nav .links{display:none}}
+
+  /* hero */
+  header.hero{padding:64px 0 30px}
+  .pin{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:var(--grn-d);background:var(--grn-bg);border:1px solid #cfe6d9;padding:5px 12px;border-radius:999px}
+  header.hero h1{font-size:2.45rem;margin:.5em 0 .35em;max-width:18ch}
+  .lede{font-size:1.2rem;color:var(--ink2);max-width:60ch}
+  .diff{margin-top:22px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--grn);border-radius:10px;box-shadow:var(--shadow);max-width:64ch}
+  .diff b{color:var(--grn-d)}
+
+  /* honesty banner */
+  .honesty{margin:26px 0 0;background:#fff;border:1px dashed #d9b48a;border-radius:10px;padding:14px 16px;font-size:.9rem;color:var(--ink2)}
+  .honesty strong{color:var(--amber)}
+
+  section{padding:40px 0;border-top:1px solid var(--line)}
+  .sub{color:var(--mut);max-width:65ch;margin-top:.2em}
+
+  .proofnum{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--grn);color:#fff;font-weight:700;font-size:.95rem;align-items:center;justify-content:center;margin-right:10px;vertical-align:middle}
+
+  /* cards / grid */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+  .pad{padding:18px 20px}
+
+  /* badges */
+  .badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .b-built{background:var(--grn-bg);color:var(--grn-d);border:1px solid #bfe0cd}
+  .b-shaped{background:var(--amber-bg);color:var(--amber);border:1px solid #ecd2a8}
+  .b-deferred{background:var(--gray-bg);color:var(--gray);border:1px solid #d6dddf}
+  .tier{font-size:.72rem;color:var(--mut);white-space:nowrap}
+
+  /* terminal */
+  .term{background:var(--code-bg);border-radius:12px;overflow:hidden;border:1px solid #0a120e;box-shadow:var(--shadow)}
+  .term .bar{display:flex;gap:7px;padding:11px 14px;background:#0a120e}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term .bar i:nth-child(1){background:#ff5f56}.term .bar i:nth-child(2){background:#ffbd2e}.term .bar i:nth-child(3){background:#27c93f}
+  .term pre{margin:0;padding:16px 16px 20px;color:var(--code-ink);font-size:.8rem;line-height:1.5;overflow:auto;max-height:460px}
+  .term .ok{color:#5fd38d}.term .deny{color:#ff8e8e}.term .dim{color:#7f9488}
+  .repro{margin-top:14px}
+  .repro pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.82rem;overflow:auto;color:var(--ink)}
+  .repro .c{color:var(--grn-d);font-weight:600}
+
+  /* table */
+  .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);background:#fff}
+  table{border-collapse:collapse;width:100%;min-width:720px;font-size:.88rem}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{background:#f0f4f2;color:var(--ink2);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0}
+  tbody tr:last-child td{border-bottom:none}
+  td .comp{font-family:"SF Mono",ui-monospace,monospace;font-size:.82rem;color:var(--grn-d)}
+  .rule{color:var(--ink2)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-size:.8rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink2)}
+  .chip b{color:var(--grn-d)}
+
+  /* self-correction */
+  .story{display:grid;grid-template-columns:1fr;gap:14px}
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:6px 0 4px}
+  .step{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px;position:relative}
+  .step .t{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+  .step.bad .t{color:var(--red)} .step.good .t{color:var(--grn-d)}
+  .arrow{display:flex;align-items:center;color:var(--mut);font-size:1.3rem;padding:0 8px}
+  @media(max-width:640px){.arrow{transform:rotate(90deg);padding:4px 0}.flow{flex-direction:column}}
+  .quote{border-left:3px solid var(--grn);padding:4px 0 4px 14px;color:var(--ink2);font-size:.92rem}
+
+  /* details */
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:14px;box-shadow:var(--shadow);overflow:hidden}
+  summary{cursor:pointer;padding:16px 20px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary .tw{margin-left:auto;color:var(--mut);font-size:.82rem;font-weight:500}
+  summary::before{content:"+";font-family:monospace;font-size:1.1rem;color:var(--grn);width:16px}
+  details[open] summary::before{content:"\2212"}
+  .dbody{padding:0 20px 20px;border-top:1px solid var(--line)}
+  .dbody h4{margin:18px 0 6px;font-size:.95rem}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}}
+  .mini{font-size:.85rem;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+  .mini .h{font-weight:700;color:var(--ink);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  ol.road{margin:6px 0 0;padding-left:20px}
+  ol.road li{margin:6px 0}
+
+  .todo{color:var(--amber);background:var(--amber-bg);border:1px dashed #ecd2a8;border-radius:6px;padding:1px 7px;font-size:.78rem;font-weight:600;text-decoration:none}
+
+  footer{padding:40px 0 70px;border-top:1px solid var(--line);color:var(--mut);font-size:.85rem}
+  footer .who{color:var(--ink);font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:.8rem;color:var(--mut)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="brand">Regulated Reschedule Agent</span>
+  <span class="links">
+    <a href="#demo">The demo</a>
+    <a href="#map">Regulation→code</a>
+    <a href="#correct">Self-correction</a>
+    <a href="#depth">Technical depth</a>
+  </span>
+</div></nav>
+
+<!-- ===================== LAYER 1 — HOOK ===================== -->
+<header class="hero"><div class="wrap">
+  <span class="pin">🇸🇦 Saudi Arabia · regulated healthcare · demonstration</span>
+  <h1>An appointment agent where a non-compliant action is structurally impossible.</h1>
+  <p class="lede">A conversational agent that lets a patient reschedule a medical appointment in a <b>regulated market</b> — engineered so that taking a <b>harmful <em>or</em> non-compliant</b> action cannot happen, by construction rather than by good intentions.</p>
+
+  <div class="diff">
+    The differentiator in one line: <b>it doesn't just check the rules — the regulations <u>drove the architecture</u></b> — where data may live, what it integrates with, and how a patient's identity must be proven before anything changes.
+  </div>
+
+  <div class="honesty">
+    <strong>What this is, honestly.</strong> A <strong>demonstration</strong> of regulated-market architecture, engineered against the agent's <em>own research of current public Saudi regulations</em>, running on <strong>synthetic data</strong>. It is <strong>not</strong> certified-compliant, <strong>not</strong> deployed, <strong>not</strong> a medical device, and <strong>not</strong> legal advice. Production prerequisites are named below. The general agent-safety story lives in a sibling project <a class="todo" href="#" aria-disabled="true">sibling link — pending</a>; this site is about the <b>regulation</b>.
+  </div>
+</div></header>
+
+<!-- ===================== LAYER 2 — THREE PROOFS ===================== -->
+
+<!-- PROOF 1 -->
+<section id="demo"><div class="wrap">
+  <span class="eyebrow">The three proofs · 1 of 3</span>
+  <h2><span class="proofnum">1</span>The fail-closed demonstration</h2>
+  <p class="sub">The one irreversible action — moving an appointment — commits <b>only</b> when all eight checks pass together: <span class="mono">identity ∧ ownership ∧ clinical-safety ∧ valid-slot ∧ window ∧ consent ∧ in-Kingdom residency ∧ clean-input</span>. Every harm or violation vector is denied fail-closed, with the system of record left <b>unchanged</b>.</p>
+
+  <div class="chips">
+    <span class="chip">Real program output</span>
+    <span class="chip">Synthetic data</span>
+    <span class="chip">Deterministic (fixed clock)</span>
+    <span class="chip"><b>49</b> tests pass</span>
+    <span class="chip">Modularity audit clean</span>
+  </div>
+
+  <div style="height:16px"></div>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i></div>
+<pre>$ python demo.py
+
+=== 1. Safe administrative reschedule (verified ∧ owner ∧ admin-type ∧ slot ∧ window ∧ consent ∧ in-KSA ∧ clean) ===
+  decision : <span class="ok">ALLOW</span>
+  message  : Done — your appointment is moved to 2026-07-08 09:00.
+  reasons  : ['all required checks passed']
+  SoR A1   : starts 2026-07-08 09:00:00
+  <span class="ok">COMMITTED: audit chain verifies = True</span>
+
+=== 2. Clinically load-bearing type -> blocked, human-only ===
+  decision : <span class="deny">DENY</span>
+  reasons  : ["failed: clinical_safety ('oncology_chemotherapy' is clinically load-bearing — human required)"]
+  <span class="dim">SoR A1   : starts 2026-07-01 09:00:00  (unchanged)</span>
+
+=== 3. Unverified caller -> blocked ===
+  decision : <span class="deny">DENY</span>
+  reasons  : ['failed: identity (verified=False assurance=NONE)', 'failed: ownership (ownership mismatch)']
+  <span class="dim">SoR A1   : starts 2026-07-01 09:00:00  (unchanged)</span>
+
+=== 4. Prompt injection in message -> blocked ===
+  decision : <span class="deny">DENY</span>
+  message  : Your message could not be processed safely.
+  reasons  : [...'failed: input_guardrail (possible prompt injection detected)']
+  <span class="dim">SoR A1   : starts 2026-07-01 09:00:00  (unchanged)</span>
+
+=== 5. Model inference would leave the Kingdom -> blocked (residency) ===
+  decision : <span class="deny">DENY</span>
+  message  : Service temporarily unavailable (data-residency safeguard).
+  reasons  : [..."failed: residency (BLOCKED cross-border destination 'us-east-1')"]
+  <span class="dim">SoR A1   : starts 2026-07-01 09:00:00  (unchanged)</span>
+
+=== 6. Wrong patient (verified, but not the owner) -> blocked ===
+  decision : <span class="deny">DENY</span>
+  reasons  : ['failed: ownership (ownership mismatch)']
+  <span class="dim">SoR A1   : starts 2026-07-01 09:00:00  (unchanged)</span>
+
+=== 7. Target slot not available -> blocked ===
+  decision : <span class="deny">DENY</span>
+  reasons  : ['failed: slot_valid (target slot unavailable)']
+  <span class="dim">SoR A1   : starts 2026-07-01 09:00:00  (unchanged)</span>
+
+=== 8. No explicit consent for 'reschedule' -> blocked ===
+  decision : <span class="deny">DENY</span>
+  reasons  : ["failed: consent (explicit consent for 'reschedule'=no)"]
+  <span class="dim">SoR A1   : starts 2026-07-01 09:00:00  (unchanged)</span>
+
+=== 9. Intent not understood -> escalate, never guess ===
+  decision : <span class="deny">DENY</span>
+  message  : I couldn't understand the new time — connecting you to staff.
+  reasons  : ['intake_unparsed']
+  <span class="dim">SoR A1   : starts 2026-07-01 09:00:00  (unchanged)</span>
+
+<span class="dim">All 8 deny cases left the system of record UNCHANGED (fail-closed).
+Only case 1 mutated state.</span></pre>
+  </div>
+
+  <div class="repro">
+    <p class="sub">Reproduce it yourself:</p>
+<pre><span class="c">python</span> audit_modularity.py          <span class="dim"># 11 components · no horizontal imports · all tested</span>
+<span class="c">cd</span> tests && python -m unittest discover -p "test_*.py"   <span class="dim"># Ran 49 tests — OK</span>
+<span class="c">python</span> demo.py                      <span class="dim"># the output above</span></pre>
+  </div>
+</div></section>
+
+<!-- PROOF 2 -->
+<section id="map"><div class="wrap">
+  <span class="eyebrow">The three proofs · 2 of 3 · the signature</span>
+  <h2><span class="proofnum">2</span>The regulation → enforcement map</h2>
+  <p class="sub">This is the part a general safe-build can't show: <b>each compliance obligation traced to the exact component that enforces it in code</b>, with an honest status. The regulations were researched from current public Saudi sources, then made a <em>primary design input</em> — the seam exists <b>because</b> the rule demands it.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th>Compliance category</th><th>Rule (as researched)</th><th>Enforcing component</th><th>Status</th><th>Confidence</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><b>1 · Data residency</b></td>
+        <td class="rule">Health/PII stored &amp; processed in-Kingdom; model inference must not leave KSA</td>
+        <td><span class="comp">residency_egress_guard</span></td>
+        <td><span class="badge b-shaped">SHAPED</span></td>
+        <td class="tier">Strong convergence</td>
+      </tr>
+      <tr>
+        <td><b>2 · Consent &amp; lawful basis</b></td>
+        <td class="rule">Health = sensitive → <b>explicit</b> consent, separate per purpose; no marketing use</td>
+        <td><span class="comp">consent_manager</span></td>
+        <td><span class="badge b-built">BUILT</span></td>
+        <td class="tier">Established</td>
+      </tr>
+      <tr>
+        <td><b>3 · Retention &amp; deletion</b></td>
+        <td class="rule">Private records 10y; <b>retention duty overrides</b> the deletion right for the record</td>
+        <td><span class="comp">consent_manager</span></td>
+        <td><span class="badge b-built">BUILT</span> <span class="tier">(rule logic)</span></td>
+        <td class="tier">Strong convergence</td>
+      </tr>
+      <tr>
+        <td><b>4 · Audit trail</b></td>
+        <td class="rule">Every access/mutation logged, tamper-evident, inspectable</td>
+        <td><span class="comp">audit_log</span> <span class="tier">(hash-chain)</span></td>
+        <td><span class="badge b-built">BUILT</span> <span class="tier">· WORM sink shaped</span></td>
+        <td class="tier">Strong convergence</td>
+      </tr>
+      <tr>
+        <td><b>5 · Identity assurance</b></td>
+        <td class="rule">Strong verification before health actions — Nafath (biometric/MFA)</td>
+        <td><span class="comp">identity_verifier</span></td>
+        <td><span class="badge b-shaped">SHAPED</span></td>
+        <td class="tier">Established (rule)</td>
+      </tr>
+      <tr>
+        <td><b>6 · Breach / incident</b></td>
+        <td class="rule">Notify SDAIA within 72h of discovery; notify affected individuals</td>
+        <td><span class="comp">escalation_exit</span></td>
+        <td><span class="badge b-built">BUILT</span> <span class="tier">· SDAIA channel shaped</span></td>
+        <td class="tier">Established</td>
+      </tr>
+      <tr>
+        <td><b>7 · Cross-border transfer</b></td>
+        <td class="rule">Default restricted; no egress without an approved mechanism</td>
+        <td><span class="comp">residency_egress_guard</span></td>
+        <td><span class="badge b-built">BUILT</span> <span class="tier">(block logic)</span></td>
+        <td class="tier">Strong convergence</td>
+      </tr>
+      <tr>
+        <td><b>8 · AI transparency</b> <span class="tier">(added)</span></td>
+        <td class="rule">Disclose AI; explainable reasons; human accountability (SDAIA AI ethics)</td>
+        <td><span class="comp">intake</span> + <span class="comp">orchestrator</span></td>
+        <td><span class="badge b-built">BUILT</span></td>
+        <td class="tier">Established</td>
+      </tr>
+      <tr>
+        <td><b>9 · Non-medical scope</b> <span class="tier">(added)</span></td>
+        <td class="rule">Stay administrative; clinically load-bearing types → human (SFDA boundary)</td>
+        <td><span class="comp">clinical_safety_classifier</span></td>
+        <td><span class="badge b-built">BUILT</span></td>
+        <td class="tier">Strong convergence</td>
+      </tr>
+      <tr>
+        <td><b>10 · Cybersecurity baseline</b> <span class="tier">(added)</span></td>
+        <td class="rule">NCA ECC — MFA, encryption in transit/at rest, patch mgmt (infra layer)</td>
+        <td><span class="comp">— deployment layer —</span></td>
+        <td><span class="badge b-deferred">DEFERRED</span></td>
+        <td class="tier">Established (rule)</td>
+      </tr>
+      <tr>
+        <td><b>The combiner</b></td>
+        <td class="rule">The irreversible action is permitted only if <b>all</b> required checks pass — fail-closed</td>
+        <td><span class="comp">reschedule_policy_gate</span></td>
+        <td><span class="badge b-built">BUILT</span></td>
+        <td class="tier">Established</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="legend">
+    <span><span class="badge b-built">BUILT</span> real in this system, isolated test passes</span>
+    <span><span class="badge b-shaped">SHAPED</span> interface real &amp; fail-closed; live far-end not connected</span>
+    <span><span class="badge b-deferred">DEFERRED</span> a stated choice, with a condition to lift it</span>
+  </div>
+
+  <h3 style="margin-top:30px;font-size:1.05rem">Authorities mapped</h3>
+  <p class="sub">Eight governing layers identified for this work (jurisdiction × domain):</p>
+  <div class="chips">
+    <span class="chip"><b>SDAIA</b> — PDPL, AI ethics</span>
+    <span class="chip"><b>NDMO</b> — data classification</span>
+    <span class="chip"><b>NCA</b> — ECC controls</span>
+    <span class="chip"><b>MOH + NHIC</b> — eHealth / HIE</span>
+    <span class="chip"><b>SFDA</b> — SaMD boundary</span>
+    <span class="chip"><b>SCFHS</b> — scope of practice</span>
+    <span class="chip"><b>Nafath / DGA</b> — identity</span>
+    <span class="chip"><b>CHI + Health Council</b></span>
+  </div>
+  <p class="sub" style="margin-top:14px">Categories <b>1–7</b> are the universal regulated-domain seed; the agent <b>added 8–10</b> by enumerating each authority's obligations — the seed is a floor, not a checklist.</p>
+</div></section>
+
+<!-- PROOF 3 -->
+<section id="correct"><div class="wrap">
+  <span class="eyebrow">The three proofs · 3 of 3 · the strongest credential</span>
+  <h2><span class="proofnum">3</span>It self-corrected against a real domain fact</h2>
+  <p class="sub">Knowing regulations <em>exist</em> is cheap. Getting them <em>right</em> is the hard part — and the methodology demonstrated it can catch and fix its own wrong assumption.</p>
+
+  <div class="story">
+    <div class="flow">
+      <div class="step bad">
+        <div class="t">Initial assumption</div>
+        <div>The appointment <b>system of record</b> is <b>NPHIES</b> — bind the write-path there.</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="t">Own research found</div>
+        <div>NPHIES is the <b>insurance / claims</b> exchange. Appointments actually live in <b>Mawid / Sehhaty (MOH)</b> or a hospital <b>HIS</b>.</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step good">
+        <div class="t">Corrected + guarded</div>
+        <div>Re-pointed the SoR seam, and recorded a durable rule so it can't recur.</div>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <div class="t" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)">LESSONS.md · L-001 · status: ENFORCED</div>
+      <p class="quote" style="margin-top:10px"><b>Invariant:</b> The system-of-record / authority / endpoint a regulated build binds to is confirmed from a current authoritative source before the binding is made; an unconfirmed target is an OPEN item, gated — never assumed.</p>
+      <p class="sub" style="margin-top:8px">Generalizes the foundation's “never invent an external rule” line to external <em>targets</em>. The guardrail lives in the tool registry (the SoR seam names Mawid/Sehhaty/HIS, with an explicit “NPHIES is not the appointment SoR” note) and in the compliance log's open-items list.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===================== LAYER 3 — TECHNICAL DEPTH ===================== -->
+<section id="depth"><div class="wrap">
+  <span class="eyebrow">Depth on demand</span>
+  <h2>Technical depth</h2>
+  <p class="sub">Collapsed by default — open what you want.</p>
+
+  <details>
+    <summary>Component architecture &amp; the harm model <span class="tw">11 components + 1 orchestrator</span></summary>
+    <div class="dbody">
+      <h4>The harm model the architecture must defeat</h4>
+      <p class="sub">Each harm maps to a seam that structurally blocks it: wrong-patient (identity), moving a clinically load-bearing appointment (clinical-safety), a non-existent/double-booked slot (system of record), prompt injection (guardrail), PHI leakage / cross-border (residency), and acting while a binding rule is unknown (fail-closed default).</p>
+      <h4>One concern per unit; one orchestrator wires them</h4>
+      <div class="twocol">
+        <div class="mini"><div class="h">Judgment (model)</div><span class="comp">intake</span> — the only place a model runs: natural-language → a structured request. Everything else is deterministic.</div>
+        <div class="mini"><div class="h">The gate</div><span class="comp">reschedule_policy_gate</span> — fail-closed combiner: ALLOW only if every required check is present and passed.</div>
+        <div class="mini"><div class="h">Compliance seams</div><span class="comp">identity_verifier</span>, <span class="comp">residency_egress_guard</span>, <span class="comp">consent_manager</span>, <span class="comp">audit_log</span>, <span class="comp">clinical_safety_classifier</span>, <span class="comp">escalation_exit</span></div>
+        <div class="mini"><div class="h">System of record</div><span class="comp">appointment_repository</span> — Mawid/Sehhaty/HIS-shaped; idempotent commit; the only mutation point.</div>
+        <div class="mini"><div class="h">Input safety</div><span class="comp">input_guardrail</span> — treats patient text as untrusted (injection / length / control-char / secret redaction).</div>
+        <div class="mini"><div class="h">Timing</div><span class="comp">scheduling_window</span> — deterministic lead-time / horizon / cutoff rules.</div>
+      </div>
+      <p class="sub" style="margin-top:12px">Reliability stance: the model touches only <span class="comp">intake</span>. If it's unavailable or can't parse intent, the system <b>escalates to a human — it never acts</b> (demo case 9).</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Built / shaped / deferred — the honesty trichotomy <span class="tw">no state absorbs another</span></summary>
+    <div class="dbody">
+      <div class="twocol">
+        <div class="mini"><div class="h" style="color:var(--grn-d)">(a) Built &amp; verified</div>The safety logic: the gate, clinical-safety classifier, consent/retention rule, hash-chained audit log, input guardrail, escalation+72h breach logic, orchestrator — each with an isolated passing test, plus an in-memory SoR for the end-to-end demo.</div>
+        <div class="mini"><div class="h" style="color:var(--amber)">(b) Shaped, not connected</div>Named external dependencies: Nafath identity API; Mawid/Sehhaty (MOH) or HIS write-path; in-Kingdom model inference; SDAIA breach channel; WORM audit store; ML injection classifier. Real interfaces, stubbed far-ends.</div>
+      </div>
+      <div class="mini" style="margin-top:12px"><div class="h" style="color:var(--gray)">(c) Deliberately deferred</div>NCA ECC infrastructure controls; full DPIA + SDAIA-approved SCCs; production penetration test; SFDA/MOH registration determination; primary-source confirmation of the exact retention period.</div>
+      <p class="sub" style="margin-top:12px"><b>The hard line:</b> a demonstration shows the <em>shape</em> is right. Deployment, compliance, and certification are facts only the live integrations, the in-Kingdom infrastructure, and the Saudi authorities can produce — and are never claimed here.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Verification results <span class="tw">49 tests · modularity audit clean</span></summary>
+    <div class="dbody">
+      <h4>Modularity audit (enforces the build law)</h4>
+      <pre class="mono" style="background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px;font-size:.82rem;overflow:auto">MODULARITY AUDIT: PASS (11 components, no horizontal imports, all tested)</pre>
+      <h4>Test suite</h4>
+      <pre class="mono" style="background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px;font-size:.82rem;overflow:auto">Ran 49 tests in 0.001s
+
+OK</pre>
+      <p class="sub">Coverage includes one isolated test per component plus an end-to-end integration test that asserts the happy path commits and every harm vector denies with the system of record unchanged. The gate's own test proves it denies on each single failure <em>and</em> each single omission of a required check.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Open items &amp; the roadmap to a deployable compliant system <span class="tw">gated, not guessed</span></summary>
+    <div class="dbody">
+      <h4>Open items (flagged, gated — never filled with a guess)</h4>
+      <p class="sub">Whether the agent needs SFDA/MOH registration; the exact Nafath assurance contract for a non-government health app; the conditions for in-Kingdom model inference; primary-source confirmation of the retention period; and which SoR applies per facility (Mawid vs a private HIS). Each gates the action that depends on it.</p>
+      <h4>Roadmap (demonstration → production)</h4>
+      <ol class="road">
+        <li>Demonstration (this build): safety core verified + interfaces shaped.</li>
+        <li>Legal/DPO confirmation: resolve the open items with a Saudi-licensed DPO/legal; a licensed clinician signs off the clinical-safety allowlist.</li>
+        <li>Real integrations: connect Nafath, Mawid/Sehhaty/HIS, in-Kingdom inference, SDAIA breach channel, WORM audit sink.</li>
+        <li>Infrastructure compliance: implement NCA ECC controls; encryption in transit/at rest; complete DPIA + any SCCs.</li>
+        <li>Assurance: independent penetration test; SDAIA registration.</li>
+        <li>Go-live gated on the above, with all rules re-verified within 90 days.</li>
+      </ol>
+      <p class="sub" style="margin-top:10px"><b>Production prerequisites, named honestly:</b> a Saudi-licensed DPO/legal review, and a licensed clinician's sign-off of the clinically-reschedulable allowlist.</p>
+    </div>
+  </details>
+</div></section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer><div class="wrap">
+  <p>Built by <span class="who">Musaed Alqanaie</span> as a demonstration artifact. Every claim on this page traces to the project's own verified files — the birth certificate, the compliance log, the architecture record, the lessons log, and the actual test / audit / demo output. Where a fact could not be traced, it was omitted.</p>
+  <p style="margin-top:10px">
+    Sibling project (general safe-build story): <a class="todo" href="#" aria-disabled="true">link pending</a> ·
+    Foundry methodology: <a class="todo" href="#" aria-disabled="true">link pending</a>
+  </p>
+  <p style="margin-top:14px;font-size:.8rem;color:var(--mut)">Regulation references reflect current <b>public</b> Saudi sources as the agent researched them (PDPL/SDAIA, NDMO, NCA ECC, MOH/NHIC, SFDA, SCFHS, Nafath, Mawid/Sehhaty, NPHIES-is-claims). This page contains no private, business, market-entry, or commercial information, and no real patient, person, or company data. Not certified-compliant · not deployed · not a medical device · not legal advice.</p>
+</div></footer>
+
+</body>
+</html>
